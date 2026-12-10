@@ -159,6 +159,12 @@ body.gbm-no-scroll {
 		margin-top: 0;
 	}
 
+	&--block-variation {
+		display: block;
+		font-size: 11px;
+		color: $grey_dark;
+	}
+
 	&--block-desc {
 		color: $grey_darker;
 		font-size: 13px;

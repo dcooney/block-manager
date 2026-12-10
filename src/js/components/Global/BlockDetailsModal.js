@@ -37,6 +37,8 @@ export default function BlockDetailsModal({
 	const [searching, setSearching] = useState(false);
 	const closeButtonRef = useRef(null);
 	const previousFocusRef = useRef(null);
+	const activeBlockRef = useRef(null); // Block currently shown, to ignore stale responses.
+	const requestRef = useRef(null); // AbortController for the in-flight request.
 
 	const postTypes = gbm_localize?.postTypes || [];
 
@@ -52,12 +54,62 @@ export default function BlockDetailsModal({
 	}
 
 	/**
+	 * Embed providers whose saved slug differs from the variation's slug.
+	 * The slug is taken from the oEmbed provider name, so a rebrand changes it
+	 * (e.g. Twitter embeds are now saved as "x").
+	 */
+	const providerAliases = {
+		twitter: ['twitter', 'x'],
+	};
+
+	/**
+	 * Build the Block Finder query for a block.
+	 * Variations aren't saved under their own name: they're the parent block
+	 * with identifying attributes, so search for the parent plus those attributes.
+	 *
+	 * @param {Object} target The block data.
+	 * @return {Object}       The request body, e.g. { block: 'core/embed', attrs: { providerNameSlug: 'youtube' } }.
+	 *                        An attribute value can be an array to match any of several values.
+	 */
+	function getFinderQuery(target) {
+		if (!target.variation) {
+			return { block: target.name };
+		}
+		const attributes = target.attributes || {};
+		let keys = Object.keys(attributes);
+		if (Array.isArray(target.isActive)) {
+			// Keys core uses to identify the variation.
+			keys = target.isActive;
+		} else if ('providerNameSlug' in attributes) {
+			// Embed variations are identified by provider only (their isActive is a function).
+			keys = ['providerNameSlug'];
+		}
+		const attrs = {};
+		keys.forEach((key) => {
+			if (key in attributes) {
+				attrs[key] = attributes[key];
+			}
+		});
+		// Match any known slug for the provider.
+		if (providerAliases[attrs.providerNameSlug]) {
+			attrs.providerNameSlug = providerAliases[attrs.providerNameSlug];
+		}
+		return { block: target.variation, attrs };
+	}
+
+	/**
 	 * Search for posts containing this block.
 	 *
-	 * @param {string} blockName The block name.
-	 * @param {number} pageNum   The page number.
+	 * @param {Object} target  The block data.
+	 * @param {number} pageNum The page number.
 	 */
-	function findBlock(blockName, pageNum = 1) {
+	function findBlock(target, pageNum = 1) {
+		const blockName = target.name;
+		// Cancel any request still running.
+		requestRef.current?.abort();
+		const controller = new AbortController();
+		requestRef.current = controller;
+
 		setSearching(true);
 		axios({
 			method: 'POST',
@@ -66,9 +118,14 @@ export default function BlockDetailsModal({
 				'X-WP-Nonce': gbm_localize.nonce,
 				'Content-Type': 'application/json',
 			},
-			data: { block: blockName, page: pageNum },
+			data: { ...getFinderQuery(target), page: pageNum },
+			signal: controller.signal,
 		})
 			.then(function (res) {
+				// Ignore responses for a block that's no longer shown.
+				if (blockName !== activeBlockRef.current) {
+					return;
+				}
 				const { data = {} } = res;
 				if (data?.success) {
 					if (pageNum === 1) {
@@ -83,8 +140,13 @@ export default function BlockDetailsModal({
 				setSearching(false);
 			})
 			.catch(function (error) {
+				if (axios.isCancel(error)) {
+					return; // Cancelled on purpose; a newer request owns the state.
+				}
 				console.warn(error);
-				setSearching(false);
+				if (blockName === activeBlockRef.current) {
+					setSearching(false);
+				}
 			});
 	}
 
@@ -93,21 +155,29 @@ export default function BlockDetailsModal({
 	 */
 	function loadMore() {
 		if (block) {
-			findBlock(block.name, page + 1);
+			findBlock(block, page + 1);
 		}
 	}
 
 	// Auto-search when panel opens with a new block.
 	useEffect(() => {
-		if (open && block) {
-			setResults([]);
-			setTotal(0);
-			setPage(1);
-			findBlock(block.name, 1);
-			if (contentRef.current) {
-				contentRef.current.scrollTop = 0;
-			}
+		if (!open || !block) {
+			return;
 		}
+		activeBlockRef.current = block.name;
+		setResults([]);
+		setTotal(0);
+		setPage(1);
+		findBlock(block, 1);
+		if (contentRef.current) {
+			contentRef.current.scrollTop = 0;
+		}
+
+		// Cancel the request when switching blocks or closing the modal.
+		return () => {
+			activeBlockRef.current = null;
+			requestRef.current?.abort();
+		};
 	}, [open, block?.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// Keyboard controls: Escape closes, arrow keys move between blocks.
@@ -230,9 +300,18 @@ export default function BlockDetailsModal({
 							>
 								{block.title}
 							</h4>
-							<code className="gbm-block-modal--block-name">
-								{block.name}
-							</code>
+							{block.variation ? (
+								<span className="gbm-block-modal--block-variation">
+									{__('Variation of', 'block-manager')}{' '}
+									<code className="gbm-block-modal--block-name">
+										{block.variation}
+									</code>
+								</span>
+							) : (
+								<code className="gbm-block-modal--block-name">
+									{block.name}
+								</code>
+							)}
 						</div>
 					</div>
 					<div className="gbm-block-modal--block-info align-start">
@@ -263,20 +342,6 @@ export default function BlockDetailsModal({
 							)}
 						</>
 					</div>
-					{!!block.variation && (
-						<div className="gbm-block-modal--details">
-							{!!block.variation && (
-								<div className="gbm-block-modal--detail">
-									<span className="gbm-block-modal--detail-label">
-										{__('Variation of', 'block-manager')}
-									</span>
-									<span className="gbm-block-modal--detail-value">
-										{block.variation}
-									</span>
-								</div>
-							)}
-						</div>
-					)}
 
 					<div className="gbm-block-modal--finder">
 						<div className="gbm-block-modal--finder-title">
