@@ -63,7 +63,6 @@ export function getAllBlocksAndVariations(blocks) {
 	blocks.forEach((block) => {
 		const { name, variations, category, title } = block;
 
-		console.log(block);
 		WPBlocks.push(block);
 
 		if (!variationBlocks?.length) {

@@ -11,7 +11,7 @@ import Loader from '../Global/Loader';
 import Notifications from '../Global/Notifications';
 import Reset from '../Global/Reset';
 import SearchResults from '../Global/SearchResults';
-import SlidePanel from '../Global/SlidePanel';
+import BlockDetailsModal from '../Global/BlockDetailsModal';
 import Category from './components/Category';
 import Sidebar from './components/Sidebar';
 import Search from '../Global/Search';
@@ -53,10 +53,11 @@ export default function Blocks({ wpBlocks, wpCategories }) {
 	 * @param {Element} element The target element.
 	 * @param {string}  block   Block name.
 	 * @param {string}  title   Block title.
+	 * @return {Promise}        Resolves when the request completes.
 	 */
 	function toggleBlock(element, block, title) {
 		if (!element || element.classList.contains('loading')) {
-			return false;
+			return Promise.resolve(false);
 		}
 
 		element.classList.add('loading');
@@ -65,7 +66,7 @@ export default function Blocks({ wpBlocks, wpCategories }) {
 			: 'disable';
 
 		// Send API Request
-		axios({
+		return axios({
 			method: 'POST',
 			url: gbm_localize.root + 'gbm/toggle/',
 			headers: {
@@ -160,15 +161,16 @@ export default function Blocks({ wpBlocks, wpCategories }) {
 				const theBlocks = group.querySelectorAll('.item');
 				[...theBlocks].forEach(function (block, index) {
 					const str = block.dataset.title.toLowerCase();
-					const found = str.search(term.toLowerCase());
+					const found = str.includes(term.toLowerCase());
 
-					// Show/hide blocks.
-					if (found !== -1) {
-						block.removeAttribute('style');
+					// Show/hide the block's wrapper (includes the info button).
+					const item = block.closest('.gbm-block-item') || block;
+					if (found) {
+						item.removeAttribute('style');
 						total++;
 						count++;
 					} else {
-						block.style.display = 'none';
+						item.style.display = 'none';
 					}
 
 					// Show/hide entire group if no results.
@@ -190,10 +192,39 @@ export default function Blocks({ wpBlocks, wpCategories }) {
 				const theBlocks = group.querySelectorAll('.item');
 				[...theBlocks].forEach(function (block) {
 					block.removeAttribute('style');
+					block.closest('.gbm-block-item')?.removeAttribute('style');
 				});
 			});
 		}
 	}
+
+	/**
+	 * Get the visible block before or after the block shown in the details modal.
+	 * Uses the rendered list order, so search filtering is respected.
+	 *
+	 * @param {number} direction -1 for previous, 1 for next.
+	 * @return {Object|null}     The adjacent block data, or null.
+	 */
+	function getAdjacentBlock(direction) {
+		if (!infoPanelBlock) {
+			return null;
+		}
+		const rows = [
+			...document.querySelectorAll('.gbm-block-group .block-button'),
+		].filter((row) => row.offsetParent !== null); // Visible rows only.
+
+		const index = rows.findIndex(
+			(row) => row.dataset.id === infoPanelBlock.name
+		);
+		const adjacent = index !== -1 ? rows[index + direction] : null;
+		if (!adjacent) {
+			return null;
+		}
+		return wpBlocks.find((b) => b.name === adjacent.dataset.id) || null;
+	}
+
+	const prevBlock = getAdjacentBlock(-1);
+	const nextBlock = getAdjacentBlock(1);
 
 	/**
 	 * Mutate Blocks on load into categories and display block variations.
@@ -288,7 +319,7 @@ export default function Blocks({ wpBlocks, wpCategories }) {
 									filtered={filteredCount}
 									search={searchHandler}
 								/>
-								<SlidePanel
+								<BlockDetailsModal
 									block={infoPanelBlock}
 									open={!!infoPanelBlock}
 									onClose={() => setInfoPanelBlock(null)}
@@ -303,6 +334,26 @@ export default function Blocks({ wpBlocks, wpCategories }) {
 										filteredBlocks?.indexOf(
 											infoPanelBlock.name
 										) !== -1
+									}
+									onToggle={() => {
+										// Toggle via the block row so the list and category counts stay in sync.
+										const { name, title } = infoPanelBlock;
+										const row = document.querySelector(
+											`.block-button[data-id="${CSS.escape(
+												name
+											)}"]`
+										);
+										return toggleBlock(row, name, title);
+									}}
+									onPrev={
+										prevBlock
+											? () => setInfoPanelBlock(prevBlock)
+											: null
+									}
+									onNext={
+										nextBlock
+											? () => setInfoPanelBlock(nextBlock)
+											: null
 									}
 								/>
 							</div>

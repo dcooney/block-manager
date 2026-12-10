@@ -72,12 +72,8 @@ function Block({
 			)
 		: `${title}:`;
 
-	// TODO: Update this to open the slide panel.
-	// We can move the category switcher and block search into the slide panel and use this button to open it and scroll to the block details.
-	// Toggle block activation inside the slide panel.
-
 	return (
-		<div>
+		<div className="gbm-block-item">
 			<button
 				ref={blockRef}
 				tabIndex={filtered ? -1 : null}
