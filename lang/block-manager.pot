@@ -2,14 +2,14 @@
 # This file is distributed under the GPL.
 msgid ""
 msgstr ""
-"Project-Id-Version: Block Manager 3.2.0\n"
+"Project-Id-Version: Block Manager 3.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/block-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T18:02:24+00:00\n"
+"POT-Creation-Date: 2026-12-11T15:57:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.7.1\n"
 "X-Domain: block-manager\n"
@@ -42,8 +42,28 @@ msgstr ""
 msgid "A block name is required."
 msgstr ""
 
-#: api/block-finder.php:105
+#: api/block-finder.php:131
 msgid "(no title)"
+msgstr ""
+
+#: api/block-finder.php:223
+msgid "Customized"
+msgstr ""
+
+#: api/block-finder.php:224
+msgid "Custom"
+msgstr ""
+
+#: api/block-finder.php:236
+msgid "Theme"
+msgstr ""
+
+#: api/block-finder.php:260
+msgid "Plugin"
+msgstr ""
+
+#: api/block-finder.php:302
+msgid "Theme Pattern"
 msgstr ""
 
 #: api/blocks-reset.php:40
@@ -127,7 +147,7 @@ msgstr ""
 
 #: classes/class-admin.php:194
 #: classes/class-admin.php:229
-#: src/js/components/Blocks/Blocks.js:236
+#: src/js/components/Blocks/Blocks.js:267
 #: src/js/components/Categories/components/Sidebar.js:88
 msgid "Blocks"
 msgstr ""
@@ -148,32 +168,32 @@ msgstr ""
 msgid "Uncategorized"
 msgstr ""
 
-#: src/js/components/Blocks/Blocks.js:97
+#: src/js/components/Blocks/Blocks.js:98
 #: src/js/components/Patterns/components/ToggleSwitch.js:68
 #: src/js/components/Patterns/Patterns.js:98
 #: src/js/functions/bulkProcess.js:82
 msgid "An error has occurred"
 msgstr ""
 
-#: src/js/components/Blocks/Blocks.js:238
+#: src/js/components/Blocks/Blocks.js:269
 msgid "Remove unwanted blocks from the block inserter."
 msgstr ""
 
-#: src/js/components/Blocks/Blocks.js:250
+#: src/js/components/Blocks/Blocks.js:281
 #: src/js/components/Blocks/components/Reset.js:19
 msgid "Are you sure you want to reset and activate all currently disabled blocks?"
 msgstr ""
 
-#: src/js/components/Blocks/Blocks.js:254
+#: src/js/components/Blocks/Blocks.js:285
 #: src/js/components/Blocks/components/Reset.js:34
 msgid "Clear all disabled blocks"
 msgstr ""
 
-#: src/js/components/Blocks/Blocks.js:268
+#: src/js/components/Blocks/Blocks.js:299
 msgid "Export an array of disabled blocks as a WordPress hook"
 msgstr ""
 
-#: src/js/components/Blocks/Blocks.js:352
+#: src/js/components/Blocks/Blocks.js:403
 msgid "Add the the following code to your functions.php to remove blocks at the theme level."
 msgstr ""
 
@@ -186,12 +206,11 @@ msgstr ""
 msgid "%s Variation:"
 msgstr ""
 
-#: src/js/components/Blocks/components/Block.js:84
+#: src/js/components/Blocks/components/Block.js:80
 msgid "Toggle Block Activation"
 msgstr ""
 
-#: src/js/components/Blocks/components/Block.js:123
-#: src/js/components/Global/SlidePanel.js:150
+#: src/js/components/Blocks/components/Block.js:119
 msgid "Block Details"
 msgstr ""
 
@@ -222,7 +241,6 @@ msgid "Active Blocks & Block Variations"
 msgstr ""
 
 #: src/js/components/Blocks/components/Sidebar.js:96
-#: src/js/components/Global/SlidePanel.js:130
 #: src/js/components/Patterns/components/Sidebar.js:100
 msgid "Active"
 msgstr ""
@@ -236,7 +254,6 @@ msgid "Disabled Blocks"
 msgstr ""
 
 #: src/js/components/Blocks/components/Sidebar.js:120
-#: src/js/components/Global/SlidePanel.js:136
 #: src/js/components/Patterns/components/Sidebar.js:124
 msgid "Disabled"
 msgstr ""
@@ -251,7 +268,6 @@ msgstr ""
 
 #: src/js/components/Blocks/components/Sidebar.js:143
 #: src/js/components/Categories/components/Sidebar.js:137
-#: src/js/components/Global/SlidePanel.js:133
 #: src/js/components/Patterns/components/Sidebar.js:147
 msgid "Filtered"
 msgstr ""
@@ -328,6 +344,71 @@ msgstr ""
 msgid "This makes it easy to organize blocks into categories that are more meaningful and relevant to your workflow."
 msgstr ""
 
+#: src/js/components/Global/BlockDetailsModal.js:370
+#: src/js/components/Global/ExportModal.js:66
+msgid "Close"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:398
+msgid "Variation of"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:417
+msgid "Toggle block"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:441
+msgid "Block Finder"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:444
+msgid "Not used in any content or templates"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:453
+msgid "Searching…"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:458
+msgid "Not found in any content, templates or theme patterns."
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:473
+msgid "Content"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:481
+msgid "Templates"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:489
+msgid "Theme Patterns"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:507
+msgid "Not used in any posts, pages or synced patterns."
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:520
+msgid "Loading…"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:524
+msgid "Load More"
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:534
+msgid "Not used in any templates or template parts."
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:542
+msgid "Available in the theme, not necessarily used."
+msgstr ""
+
+#: src/js/components/Global/BlockDetailsModal.js:549
+msgid "Not in any theme patterns."
+msgstr ""
+
 #: src/js/components/Global/Export.js:20
 msgid "Export"
 msgstr ""
@@ -336,25 +417,21 @@ msgstr ""
 msgid "Copy Code"
 msgstr ""
 
-#: src/js/components/Global/ExportModal.js:66
-msgid "Close"
-msgstr ""
-
 #: src/js/components/Global/Loader.js:14
 msgid "Fetching Blocks…"
 msgstr ""
 
-#: src/js/components/Global/ResultItem.js:21
-#: src/js/components/Global/ResultItem.js:35
+#: src/js/components/Global/ResultItem.js:25
+#: src/js/components/Global/ResultItem.js:60
 msgid "Edit"
 msgstr ""
 
 #: src/js/components/Global/Search.js:14
-#: src/js/components/Global/Search.js:32
+#: src/js/components/Global/Search.js:33
 msgid "Search Blocks"
 msgstr ""
 
-#: src/js/components/Global/Search.js:44
+#: src/js/components/Global/Search.js:45
 msgid "Submit Search"
 msgstr ""
 
@@ -365,56 +442,12 @@ msgstr ""
 
 #. translators: 1: The search term. 2: Total results.
 #: src/js/components/Global/SearchResults.js:33
-msgid "Your block search for %1$s returned %2$s result(s)"
+msgid "Your search for %1$s returned %2$s result(s)"
 msgstr ""
 
 #: src/js/components/Global/SearchResults.js:44
 #: src/js/components/Global/SearchResults.js:60
 msgid "Clear Search"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:155
-msgid "Close panel"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:192
-msgid "Category"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:200
-msgid "Status"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:211
-msgid "Variation of"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:221
-msgid "Block Finder"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:224
-msgid "Searching for posts…"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:232
-msgid "No posts found containing this block."
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:243
-msgid "post found"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:244
-msgid "posts found"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:265
-msgid "Loading…"
-msgstr ""
-
-#: src/js/components/Global/SlidePanel.js:269
-msgid "Load More"
 msgstr ""
 
 #: src/js/components/Patterns/components/Category.js:62

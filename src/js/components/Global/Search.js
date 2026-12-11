@@ -1,4 +1,4 @@
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -14,6 +14,7 @@ export default function Search({
 	placeholder = __('Search Blocks', 'block-manager'),
 }) {
 	const inputRef = useRef();
+	const [hasValue, setHasValue] = useState(false);
 
 	useEffect(() => {
 		// Watch for the / key or command + b to focus the search input.
