@@ -92,12 +92,12 @@ function Block({
 			>
 				<div>
 					<BlockIcon icon={icon} />
-					<p className="block-title">
+					<div className="block-title">
 						{!!prefix && (
 							<em className="block-title--prefix">{prefix}/</em>
 						)}
 						{title}
-					</p>
+					</div>
 				</div>
 				<DisabledSVG
 					className={disabled ? disabledClass : filteredClass}

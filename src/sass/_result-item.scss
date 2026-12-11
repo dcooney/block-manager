@@ -21,11 +21,12 @@
 	&--info {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 5px;
 		flex: 1;
 		min-width: 0;
 
-		a {
+		a,
+		.gbm-finder-result-item--title {
 			font-weight: 500;
 			color: $text;
 			text-decoration: none;
@@ -49,6 +50,34 @@
 		background-color: $grey_light;
 		padding: 2px 8px;
 		border-radius: 3px;
+	}
+
+	// Where a template comes from: Theme, Customized, Custom or a plugin name.
+	// Post status for unpublished content: Draft, Pending, Scheduled, Private.
+	&--source,
+	&--status {
+		flex-shrink: 0;
+		font-size: 10px;
+		font-weight: 500;
+		padding: 1px 7px;
+		border-radius: 3px;
+		border: 1px solid $border;
+		color: $grey_darker;
+
+		// Edited on this site, so changes here are the site's own.
+		&-customized,
+		&-custom {
+			color: $purple;
+			border-color: rgba($purple, 0.35);
+			background-color: rgba($purple, 0.06);
+		}
+	}
+
+	// Going live soon: worth noticing.
+	&--status-future {
+		color: #9a6b00;
+		border-color: rgba(#9a6b00, 0.35);
+		background-color: $block_filtered;
 	}
 
 	&--edit {

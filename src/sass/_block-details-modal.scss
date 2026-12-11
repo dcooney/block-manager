@@ -50,7 +50,7 @@ body.gbm-no-scroll {
 .gbm-block-modal {
 	display: flex;
 	flex-direction: column;
-	width: 560px;
+	width: 500px;
 	max-width: 100%;
 	max-height: 85vh;
 	background-color: #fff;
@@ -94,12 +94,20 @@ body.gbm-no-scroll {
 		}
 	}
 
+	// Column layout: block details keep their height, the finder takes the
+	// remaining space and scrolls on its own.
 	&--content {
 		flex: 1;
-		overflow-y: auto;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
 		padding: 25px 25px 15px;
-		-webkit-overflow-scrolling: touch;
 		position: relative;
+
+		> * {
+			flex-shrink: 0;
+		}
 	}
 
 	&--block-info {
@@ -107,7 +115,7 @@ body.gbm-no-scroll {
 		align-items: center;
 		width: 100%;
 		gap: 10px;
-		margin-bottom: 15px;
+		margin-bottom: 20px;
 		&.align-start {
 			align-items: flex-start;
 		}
@@ -224,8 +232,20 @@ body.gbm-no-scroll {
 		}
 	}
 
+	// Fills the remaining height. Only the results list inside it scrolls;
+	// the title and Load More button stay in place.
 	&--finder {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
 		padding-top: 20px;
+		border-top: 1px dashed $border_light;
+
+		> * {
+			flex-shrink: 0;
+		}
+
 		&-title {
 			display: flex;
 			align-items: center;
@@ -239,6 +259,17 @@ body.gbm-no-scroll {
 			font-size: 14px;
 			font-weight: 600;
 		}
+	}
+
+	// Shown in the finder heading when the block is only in theme patterns.
+	&--finder-unused {
+		font-size: 12px;
+		font-weight: 500;
+		color: #9a6b00;
+		background-color: $block_filtered;
+		border: 1px solid rgba(#9a6b00, 0.25);
+		border-radius: 3px;
+		padding: 2px 8px;
 	}
 
 	&--finder-searching,
@@ -261,12 +292,22 @@ body.gbm-no-scroll {
 		}
 	}
 
+	// The selected tab's panel. Only this scrolls; the tabs stay in place.
+	// Sits 10px wider than the text on each side, like the result rows did before.
 	&--finder-results {
-		overflow: hidden;
-		border: 1px solid $border_light;
-		border-radius: $radius;
-		width: calc(100% + 20px);
-		margin-left: -10px;
+		flex: 0 1 auto; // Shrinks to fit, then scrolls.
+		min-height: 0;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		overscroll-behavior: contain;
+		padding-top: 10px;
+
+		// Messages line up with the text, not the wider list.
+		.gbm-block-modal--finder-empty,
+		.gbm-block-modal--finder-note {
+			padding-left: 10px;
+			padding-right: 10px;
+		}
 
 		.gbm-finder-result-item {
 			padding: 10px;
@@ -276,6 +317,18 @@ body.gbm-no-scroll {
 				font-size: 10px;
 			}
 		}
+	}
+
+	&--finder-list {
+		border: 1px solid $border_light;
+		border-radius: $radius;
+		overflow: hidden;
+	}
+
+	&--finder-note {
+		margin: 0 0 8px;
+		font-size: 12px;
+		color: $grey_dark;
 	}
 
 	&--finder-load-more {

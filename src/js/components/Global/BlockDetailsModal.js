@@ -2,7 +2,11 @@ import { BlockIcon } from '@wordpress/block-editor';
 import { createPortal, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import axios from 'axios';
+import FinderTabs from './FinderTabs';
 import ResultItem from './ResultItem';
+
+// Tab order, also used to pick the first tab with results.
+const TAB_ORDER = ['content', 'templates', 'patterns'];
 
 /**
  * Render a modal with block details and the posts that use the block.
@@ -28,10 +32,13 @@ export default function BlockDetailsModal({
 	onPrev,
 	onNext,
 }) {
-	const contentRef = useRef(null);
 	const [toggling, setToggling] = useState(false);
-	const [results, setResults] = useState([]);
-	const [total, setTotal] = useState(0);
+	const [results, setResults] = useState([]); // Content: posts, pages, synced patterns. Paginated.
+	const [total, setTotal] = useState(0); // Total content results.
+	const [templates, setTemplates] = useState([]); // Templates and template parts.
+	const [themePatterns, setThemePatterns] = useState([]); // Available, not necessarily used.
+	const [activeTab, setActiveTab] = useState('content');
+	const chosenTabRef = useRef(null); // Tab the user picked, kept while moving between blocks.
 	const [page, setPage] = useState(1);
 	const [perPage, setPerPage] = useState(20);
 	const [searching, setSearching] = useState(false);
@@ -129,7 +136,19 @@ export default function BlockDetailsModal({
 				const { data = {} } = res;
 				if (data?.success) {
 					if (pageNum === 1) {
+						// Templates and theme patterns come with page 1 only.
+						const newTemplates = data.templates || [];
+						const newPatterns = data.theme_patterns || [];
 						setResults(data.posts);
+						setTemplates(newTemplates);
+						setThemePatterns(newPatterns);
+						setActiveTab(
+							pickTab({
+								content: data.total,
+								templates: newTemplates.length,
+								patterns: newPatterns.length,
+							})
+						);
 					} else {
 						setResults((prev) => [...prev, ...data.posts]);
 					}
@@ -151,6 +170,31 @@ export default function BlockDetailsModal({
 	}
 
 	/**
+	 * Pick the tab to show for a new set of results: the tab the user chose
+	 * earlier if it has results, otherwise the first tab with results.
+	 *
+	 * @param {Object} counts Result counts keyed by tab.
+	 * @return {string}       The tab key.
+	 */
+	function pickTab(counts) {
+		const chosen = chosenTabRef.current;
+		if (chosen && counts[chosen] > 0) {
+			return chosen;
+		}
+		return TAB_ORDER.find((key) => counts[key] > 0) || 'content';
+	}
+
+	/**
+	 * Select a tab and remember the choice.
+	 *
+	 * @param {string} key The tab key.
+	 */
+	function selectTab(key) {
+		chosenTabRef.current = key;
+		setActiveTab(key);
+	}
+
+	/**
 	 * Load more results.
 	 */
 	function loadMore() {
@@ -166,12 +210,11 @@ export default function BlockDetailsModal({
 		}
 		activeBlockRef.current = block.name;
 		setResults([]);
+		setTemplates([]);
+		setThemePatterns([]);
 		setTotal(0);
 		setPage(1);
 		findBlock(block, 1);
-		if (contentRef.current) {
-			contentRef.current.scrollTop = 0;
-		}
 
 		// Cancel the request when switching blocks or closing the modal.
 		return () => {
@@ -190,7 +233,8 @@ export default function BlockDetailsModal({
 				onClose();
 				return;
 			}
-			// Ignore modified keys and typing in form fields.
+			// Ignore modified keys, typing in form fields, and tabs (which use
+			// the arrow keys to move between tabs).
 			const tag = e.target?.tagName;
 			if (
 				e.altKey ||
@@ -199,7 +243,8 @@ export default function BlockDetailsModal({
 				e.shiftKey ||
 				tag === 'INPUT' ||
 				tag === 'TEXTAREA' ||
-				tag === 'SELECT'
+				tag === 'SELECT' ||
+				e.target?.getAttribute?.('role') === 'tab'
 			) {
 				return;
 			}
@@ -239,6 +284,40 @@ export default function BlockDetailsModal({
 
 	const hasMore = results.length < total;
 
+	/**
+	 * Render a tab's result list, or a message when it's empty.
+	 *
+	 * @param {Array}  items      The results.
+	 * @param {string} emptyLabel Message when there are no results.
+	 * @return {Element}          The list.
+	 */
+	function renderList(items, emptyLabel) {
+		if (!items.length) {
+			return (
+				<p className="gbm-block-modal--finder-empty">{emptyLabel}</p>
+			);
+		}
+		return (
+			<div className="gbm-block-modal--finder-list">
+				{items.map((item) => (
+					<ResultItem
+						key={`${item.type}-${item.id}`}
+						post={item}
+						postTypeLabel={
+							item.type_label || getPostTypeLabel(item.type)
+						}
+					/>
+				))}
+			</div>
+		);
+	}
+
+	const hasAnyResults =
+		results.length > 0 || templates.length > 0 || themePatterns.length > 0;
+
+	// Only in theme patterns, which are available, not used: flag it as unused.
+	const isUnused = hasAnyResults && total === 0 && templates.length === 0;
+
 	const enabled = !isDisabled && !isFiltered;
 
 	/**
@@ -268,7 +347,7 @@ export default function BlockDetailsModal({
 				aria-modal="true"
 				aria-labelledby="gbm-block-modal-title"
 			>
-				<div className="gbm-block-modal--content" ref={contentRef}>
+				<div className="gbm-block-modal--content">
 					<button
 						ref={closeButtonRef}
 						type="button"
@@ -346,63 +425,121 @@ export default function BlockDetailsModal({
 					<div className="gbm-block-modal--finder">
 						<div className="gbm-block-modal--finder-title">
 							<h4>{__('Block Finder', 'block-manager')}</h4>
-							{results.length > 0 && (
-								<span>
-									<strong>{total}</strong>{' '}
-									{total === 1
-										? __('post found', 'block-manager')
-										: __('posts found', 'block-manager')}
+							{isUnused && (
+								<span className="gbm-block-modal--finder-unused">
+									{__(
+										'Not used in any content or templates',
+										'block-manager'
+									)}
 								</span>
 							)}
 						</div>
-						{searching && results.length === 0 && (
+						{searching && !hasAnyResults && (
 							<p className="gbm-block-modal--finder-searching">
-								{__(
-									'Searching for posts\u2026',
-									'block-manager'
-								)}
+								{__('Searching\u2026', 'block-manager')}
 							</p>
 						)}
-						{!searching && results.length === 0 && (
+						{!searching && !hasAnyResults && (
 							<p className="gbm-block-modal--finder-empty">
 								{__(
-									'No posts found containing this block.',
+									'Not found in any content, templates or theme patterns.',
 									'block-manager'
 								)}
 							</p>
 						)}
-						{results.length > 0 && (
+						{hasAnyResults && (
 							<>
-								<div className="gbm-block-modal--finder-results">
-									{results.map((post) => (
-										<ResultItem
-											key={post.id}
-											post={post}
-											postTypeLabel={getPostTypeLabel(
-												post.type
+								<FinderTabs
+									idPrefix="gbm-finder"
+									active={activeTab}
+									onChange={selectTab}
+									tabs={[
+										{
+											key: 'content',
+											label: __(
+												'Content',
+												'block-manager'
+											),
+											count: total,
+										},
+										{
+											key: 'templates',
+											label: __(
+												'Templates',
+												'block-manager'
+											),
+											count: templates.length,
+										},
+										{
+											key: 'patterns',
+											label: __(
+												'Theme Patterns',
+												'block-manager'
+											),
+											count: themePatterns.length,
+										},
+									]}
+								/>
+								<div
+									className="gbm-block-modal--finder-results"
+									role="tabpanel"
+									id="gbm-finder-panel"
+									aria-labelledby={`gbm-finder-tab-${activeTab}`}
+									key={activeTab} // Start each tab scrolled to the top.
+								>
+									{activeTab === 'content' &&
+										renderList(
+											results,
+											__(
+												'Not used in any posts, pages or synced patterns.',
+												'block-manager'
+											)
+										)}
+									{activeTab === 'content' && hasMore && (
+										<div className="gbm-block-modal--finder-load-more">
+											<button
+												type="button"
+												onClick={loadMore}
+												disabled={searching}
+											>
+												{searching
+													? __(
+															'Loading\u2026',
+															'block-manager'
+														)
+													: __(
+															'Load More',
+															'block-manager'
+														)}
+											</button>
+										</div>
+									)}
+									{activeTab === 'templates' &&
+										renderList(
+											templates,
+											__(
+												'Not used in any templates or template parts.',
+												'block-manager'
+											)
+										)}
+									{activeTab === 'patterns' && (
+										<>
+											<p className="gbm-block-modal--finder-note">
+												{__(
+													'Available in the theme, not necessarily used.',
+													'block-manager'
+												)}
+											</p>
+											{renderList(
+												themePatterns,
+												__(
+													'Not in any theme patterns.',
+													'block-manager'
+												)
 											)}
-										/>
-									))}
+										</>
+									)}
 								</div>
-								{hasMore && (
-									<div className="gbm-block-modal--finder-load-more">
-										<button
-											type="button"
-											onClick={loadMore}
-											disabled={searching}
-										>
-											{searching
-												? __(
-														'Loading\u2026',
-														'block-manager'
-													)
-												: __(
-														'Load More',
-														'block-manager'
-													)}
-										</button>
-									</div>
-								)}
 							</>
 						)}
 					</div>

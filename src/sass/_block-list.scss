@@ -33,39 +33,70 @@
 
 		&:hover,
 		&:focus-within {
-			// Info button.
+			.item {
+				border-color: $border_dark;
+			}
+		}
+
+		// Show the info button on hover, or on keyboard focus only.
+		// :focus-visible stops it lingering on a card after a mouse click.
+		&:hover,
+		&:has(:focus-visible) {
 			.block-button--info {
-				transform: scale(1);
+				transform: none;
 				opacity: 1;
 				visibility: visible;
 			}
+		}
+
+		// Delay the info button on hover so it doesn't flash as the mouse
+		// moves across the grid. Hiding stays instant.
+		&:hover .block-button--info {
+			transition-delay: 0.25s;
+		}
+
+		// No delay for keyboard users.
+		&:has(:focus-visible) .block-button--info {
+			transition-delay: 0s;
 		}
 
 		// Info button.
 		.block-button--info {
 			all: unset;
 			position: absolute;
-			right: 0;
-			bottom: 0;
+			right: 1px;
+			bottom: 1px;
 			opacity: 0;
 			visibility: hidden;
-			width: 36px;
-			height: 36px;
+			// Starts tucked into the corner it's attached to, then eases out.
+			transform: translate(4px, 4px);
+			width: 28px;
+			height: 28px;
 			cursor: pointer;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			transition: all 0.1s ease;
-			transform: scale(0.5);
+			transition:
+				opacity 0.15s ease,
+				transform 0.15s ease,
+				visibility 0.15s;
+
+			@media (prefers-reduced-motion: reduce) {
+				transform: none;
+			}
+			background-color: #fff;
+			border-radius: $radius 0 $radius 0;
+			border: 1px solid $border_dark;
+			border-right: 0;
+			border-bottom: 0;
 			svg {
-				width: 16px;
-				height: 16px;
-				opacity: 0.35;
+				width: 15px;
+				height: 15px;
+				opacity: 0.3;
 			}
 
 			&:hover,
 			&:focus {
-				transform: scale(1);
 				svg {
 					opacity: 1;
 				}
@@ -75,7 +106,7 @@
 
 	// Button.
 	.item {
-		padding: 30px 10px;
+		padding: 35px 15px;
 		margin: 0;
 		display: flex;
 		gap: 5px;
@@ -89,7 +120,9 @@
 		cursor: pointer;
 		overflow: hidden;
 		border-radius: $radius;
-		transition: all 0.1s ease;
+		transition:
+			background-color 0.125s ease,
+			border-color 0.125s ease;
 
 		&.is-variation {
 			border-style: dashed;
@@ -109,7 +142,7 @@
 			}
 		}
 
-		p {
+		div.block-title {
 			color: $text;
 			width: 100%;
 			text-align: center;
@@ -253,6 +286,9 @@
 					width: 100%;
 					border-color: $grey_dark;
 					color: $text;
+					min-height: 32px;
+					line-height: 32px;
+					border-radius: $radius;
 					&:hover,
 					&:focus {
 						color: $purple;

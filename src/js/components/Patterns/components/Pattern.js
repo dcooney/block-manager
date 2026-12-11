@@ -70,9 +70,9 @@ function Pattern({ data, disabledPatterns, filteredPatterns, togglePattern }) {
 					title={name}
 				>
 					<div>
-						<p className="block-title block-title--pattern">
+						<div className="block-title block-title--pattern">
 							{title}
-						</p>
+						</div>
 					</div>
 					<DisabledSVG
 						className={disabled ? disabledClass : filteredClass}
