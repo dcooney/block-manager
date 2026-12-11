@@ -44,6 +44,8 @@ export default function BlockDetailsModal({
 	const [searching, setSearching] = useState(false);
 	const closeButtonRef = useRef(null);
 	const previousFocusRef = useRef(null);
+	const shownBlockRef = useRef(null); // Block currently shown, to return focus to on close.
+	shownBlockRef.current = block?.name || shownBlockRef.current;
 	const activeBlockRef = useRef(null); // Block currently shown, to ignore stale responses.
 	const requestRef = useRef(null); // AbortController for the in-flight request.
 
@@ -274,7 +276,19 @@ export default function BlockDetailsModal({
 
 		return () => {
 			document.body.classList.remove('gbm-no-scroll');
-			previousFocusRef.current?.focus?.();
+
+			// Return focus to the info button of the block shown last, so moving
+			// between blocks and closing leaves you on that block in the list.
+			const name = shownBlockRef.current;
+			const infoButton = name
+				? document
+						.querySelector(
+							`.block-button[data-id="${CSS.escape(name)}"]`
+						)
+						?.closest('.gbm-block-item')
+						?.querySelector('.block-button--info')
+				: null;
+			(infoButton || previousFocusRef.current)?.focus?.();
 		};
 	}, [open]);
 

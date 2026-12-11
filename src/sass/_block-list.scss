@@ -38,14 +38,16 @@
 			}
 		}
 
-		// Show the info button on hover, or on keyboard focus only.
+		// Show the info button on hover, on keyboard focus within the card, or when
+		// the button itself has focus (e.g. returned to it after closing the modal).
 		// :focus-visible stops it lingering on a card after a mouse click.
 		&:hover,
-		&:has(:focus-visible) {
+		&:has(:focus-visible),
+		&:has(.block-button--info:focus) {
 			.block-button--info {
 				transform: none;
 				opacity: 1;
-				visibility: visible;
+				pointer-events: auto;
 			}
 		}
 
@@ -66,8 +68,11 @@
 			position: absolute;
 			right: 1px;
 			bottom: 1px;
+			// Hidden with opacity, not visibility, so it can still receive focus
+			// (the modal returns focus here on close). pointer-events stops
+			// clicks on it while it's invisible.
 			opacity: 0;
-			visibility: hidden;
+			pointer-events: none;
 			// Starts tucked into the corner it's attached to, then eases out.
 			transform: translate(4px, 4px);
 			width: 28px;
@@ -78,8 +83,7 @@
 			justify-content: center;
 			transition:
 				opacity 0.15s ease,
-				transform 0.15s ease,
-				visibility 0.15s;
+				transform 0.15s ease;
 
 			@media (prefers-reduced-motion: reduce) {
 				transform: none;
@@ -257,6 +261,7 @@
 	// Category Switcher
 	&.categories {
 		grid-template-columns: repeat(1, minmax(0, 1fr));
+		gap: 10px;
 		@media screen and (min-width: $xsmall) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
@@ -275,10 +280,20 @@
 		.item {
 			padding: 0;
 			cursor: default;
+			// Icon, title and name, centred. min-width: 0 keeps long names inside
+			// the card so they can be cut off with an ellipsis instead of overflowing.
 			.gbm-category-wrap {
 				padding: $padding;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 8px;
+				width: 100%;
+				min-width: 0;
+				text-align: center;
 			}
 			.category-switch {
+				display: block;
 				background-color: rgba(0, 0, 0, 0.035);
 				border-top: 1px solid $border_light;
 				margin-top: auto;
@@ -315,6 +330,10 @@
 			p {
 				font-size: 13px;
 				line-height: 1.5;
+				width: 100%;
+				min-width: 0;
+				margin: 0;
+				overflow-wrap: anywhere; // Long titles wrap instead of overflowing.
 				span {
 					font-size: 12px;
 					font-family:

@@ -31,7 +31,7 @@ export default function SearchResults({
 									__html: sprintf(
 										// translators: 1: The search term. 2: Total results.
 										__(
-											'Your block search for %1$s returned %2$s result(s)',
+											'Your search for %1$s returned %2$s result(s)',
 											'block-manager'
 										),
 										`<strong>${data?.term}</strong>`,
